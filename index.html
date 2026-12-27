@@ -8,7 +8,7 @@ details{background:var(--card);border:1px solid var(--line);border-radius:12px;m
 a.b,button{display:inline-block;border:1px solid var(--acc);border-radius:20px;padding:8px 14px;margin:6px 6px 0 0;background:none;color:var(--acc);font:inherit;text-decoration:none}
 input,select{width:100%;box-sizing:border-box;padding:10px;margin-top:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
 .w{color:var(--acc)}.nm{font-size:20px}.od{float:right;background:var(--acc);color:var(--card);font-size:17px;font-weight:700;text-decoration:none;border-radius:28px;padding:12px 16px;margin:2px 0 0 10px;line-height:1.4}.ph{font-weight:400;font-size:15px;color:var(--acc);display:inline-block;padding:4px 0}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:15px}footer{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px}footer>div{max-width:600px;margin:auto}#go{background:var(--acc);color:var(--card);width:100%}textarea{width:100%;box-sizing:border-box;margin-top:8px;font:inherit;background:var(--bg);color:var(--ink)}
-.row{margin:0 0 8px;padding-bottom:6px;border-bottom:1px dashed #999}</style></head><body><h1>週一晚餐點餐</h1><p>1 填名字　2 按店名點餐（右邊按鈕是 Google 搜尋）　3 填品名、數量、備註（要點多樣按「＋再點一項」），按「加入清單」　4 到清單按「送到 LINE 群組」</p><p>★＝17:00 才開</p><input id="who" placeholder="我的名字（填一次就會記住）" aria-label="我的名字"><div id="list"></div>
+.heart{font-size:24px;line-height:1;border:0;padding:4px 10px;margin:0 0 0 4px}#again{width:100%;margin:12px 0 0;font-weight:700}.row{margin:0 0 8px;padding-bottom:6px;border-bottom:1px dashed #999}</style></head><body><h1>週一晚餐點餐</h1><p>1 填名字　2 按店名點餐（右邊按鈕是 Google 搜尋）　3 填品名、數量、備註（要點多樣按「＋再點一項」），按「加入清單」　4 到清單按「送到 LINE 群組」</p><p>★＝17:00 才開</p><input id="who" placeholder="我的名字（填一次就會記住）" aria-label="我的名字"><div id="top"><button id="again" hidden></button><p id="lastinfo" hidden></p><div id="favbox" hidden><h2>我的最愛</h2><div id="fav"></div></div></div><div id="list"></div>
 <details id="new"><summary>＋ 新增選項</summary><div class="in"><input id="nn" placeholder="店名或想吃的東西" aria-label="店名或想吃的東西"><input id="nt" type="tel" placeholder="電話（可不填）" aria-label="電話"><input id="na" placeholder="地址（可不填）" aria-label="地址"><select id="nc" aria-label="分類"></select><br><button id="ok">加入清單</button></div></details>
 <h2>點餐清單（<span id="cnt">0</span> 筆）</h2><div id="orders"></div>
 <button id="line">送到 LINE 群組</button><button id="copy">複製清單</button><button id="clear">清空清單</button><textarea id="out" rows="6" hidden></textarea>
@@ -17,8 +17,15 @@ input,select{width:100%;box-sizing:border-box;padding:10px;margin-top:8px;border
 <script>
 const S=[["竹林上禾便當", "飯", "02-8928-8558", "竹林路85號", "11:00–20:00", 0, [], ""], ["廣園自助餐", "飯", "02-2922-5057", "竹林路108號", "16:30–20:00", 0, ["炸排骨", "獅子頭", "自助餐（現場夾菜）"], ""], ["福滿堂自強快餐", "飯", "02-2922-3718", "竹林路208-1號", "11:00–24:00", 0, [], ""], ["龍爸廚房便當", "飯", "02-2925-1962", "國中路97號", "16:30–20:00", 0, [], ""], ["木釜健康餐盒", "飯", "02-8925-0086", "福和路110號", "16:30–19:30", 0, [], ""], ["飯小軒", "飯", "02-8921-4079", "文化路17號", "11:00–20:00", 0, [], "店名與地址請打電話確認"], ["飯寶寶便當", "飯", "02-2922-1002", "仁愛路21號", "17:00–20:00", 1, [], "是否即「飯飽飽」尚未確認"], ["阿世排骨", "飯", "02-2925-5559", "信義路111號", "17:00–19:30", 1, [], ""], ["簡單點活力餐盒", "飯", "02-2924-0368", "福和路243號", "17:00–19:30", 1, [], ""], ["老黃原汁牛肉麵（黃記）", "麵", "02-2924-2781", "信義路10號", "11:20–19:30", 0, [], ""], ["江家水餃鍋貼", "麵", "02-8928-8788", "竹林路225巷50號", "16:00–20:00", 0, [], ""], ["永福麵食館", "麵", "02-8660-1006", "福和路57巷4弄1號", "17:00–20:30", 1, [], ""], ["咖哩小子", "咖", "02-2928-8886", "中正路666巷2號", "11:30–20:30", 0, ["炸豬排咖哩", "牛腩咖哩"], "有網路資料寫週一公休，與地圖不同，請先打電話"], ["中田咖哩夢想店", "咖", "02-8921-2922", "信義路20號", "11:00–22:00", 0, [], ""], ["虎菇婆", "咖", "02-8925-1885", "竹林路39巷3-1號", "11:00–21:00", 0, [], ""], ["中田咖哩性感店", "咖", "02-8925-5230", "竹林路117號", "17:00–22:00", 1, ["天王豬排咖哩飯", "天后雞排咖哩飯", "加瘋狂蛋"], "地圖地址與舊食記（竹林路119巷16號）不同，請先確認"], ["小本經營竹林店", "咖", "02-8928-8055", "竹林路115號", "17:00–20:30", 1, [], ""], ["池上木片便當", "飯", "02-2926-6108", "竹林路126號", "10:30–14:00、16:30–20:00", 0, [], ""], ["便當研究所（永和文化店）", "飯", "02-8660-0730", "文化路82號", "11:00–14:00、16:00–20:30", 0, [], ""], ["慈緣心蔬食自助餐", "飯", "02-2926-8771", "文化路9巷18號", "10:00–14:00、16:00–20:00", 0, [], ""], ["赤發海南雞", "飯", "02-8925-0130", "竹林路219號", "11:00–20:30", 0, [], ""], ["一香麵食專賣店", "麵", "02-8928-0439", "竹林路225巷3號", "09:00–19:00", 0, [], ""], ["嚕啦啦麵店", "麵", "02-2928-4808", "文化路34號", "11:00–21:00", 0, [], ""], ["小旺仔麵食之家", "麵", "02-2923-6036", "文化路90巷2號", "11:00–15:30、17:00–21:00", 1, [], ""], ["康康小廚", "麵", "0909-952-777", "文化路9巷12號", "11:30–14:00、17:00–21:00", 1, [], ""], ["牛香原汁牛肉麵", "麵", "02-2931-0000", "竹林路103號", "11:00–20:30", 0, [], ""], ["小老闆滷味肉羹麵滷肉飯水餃", "麵", "0939-389-975", "竹林路131號", "11:30–00:30", 0, [], ""], ["香港新成記粥麵", "麵", "02-2926-6770", "竹林路52號", "11:00–15:00、17:00–20:50", 1, [], ""], ["Kch牛肉麵", "麵", "02-8923-3050", "竹林路213巷4號", "11:00–15:00、17:00–21:30", 1, [], ""], ["小高拉麵", "麵", "", "竹林路127號", "11:00–15:00、16:00–23:00", 0, [], ""], ["鳴川拉麵（永和竹林店）", "麵", "02-8921-1349", "竹林路94號", "11:30–21:30", 0, [], ""], ["吉仕達義麵房（竹林店）", "咖", "02-8928-2222", "竹林路201巷2號", "11:30–14:00、16:30–20:30", 0, [], ""], ["Casa Bella", "咖", "02-8925-8603", "竹林路191巷2號", "11:30–14:30、17:00–21:00", 1, [], ""], ["花禾鮨握壽司", "咖", "02-2926-5840", "文化路45號", "11:30–13:30、17:00–20:30", 1, [], ""], ["千幸壽司", "咖", "02-2920-8840", "文化路9巷4號", "11:30–14:00、17:00–21:00", 1, [], ""], ["汕頭沙茶炒牛肉", "咖", "02-2925-6063", "文化路77號", "17:00–23:00", 1, [], ""], ["人从众厚切牛排（永和竹林店）", "排", "02-2926-6772", "竹林路136號", "11:15–21:00", 0, [], ""], ["Sahansi Steak 牛排（永和）", "排", "02-8921-8169", "竹林路14號", "11:00–23:00", 0, [], ""], ["浩克健康餐（沙拉、漢堡、三明治）", "排", "0981-380-045", "文化路61號", "16:30–22:30", 0, [], ""], ["鍾記蒜香鹹酥雞（永和文化店）", "排", "0917-247-488", "文化路190號", "17:00–01:00", 1, [], ""], ["A董廚房（刈包、糙米粥）", "排", "02-2929-4483", "文化路9巷30弄1號", "11:30–20:30", 0, [], ""]],C={"飯":"飯類便當、自助餐","麵":"麵食、水餃","咖":"咖哩、壽司、義麵、中式","排":"牛排、小吃、輕食"},L=document.getElementById('list'),$=i=>document.getElementById(i);
 function el(t,x,c){const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e}
-const G={};
-function add(s,x){const[n,k,t,a,h,star,items,w]=s,d=el('details'),b=el('div',null,'in');d.name='shop';const sm=el('summary'),nm=el('span',n,'nm'),g=el('a','Google 搜尋','od'),ph=el(t?'a':'span',t?'📞 '+t:'電話未填','ph');if(t)ph.href='tel:'+t.replace(/[^0-9+]/g,'');g.href='https://www.google.com/search?q='+encodeURIComponent(n+' 永和 '+a);g.target='_blank';g.rel='noopener';sm.append(g,nm);if(star)sm.append(' ★');sm.append(el('br'),ph);d.append(sm,b);
+const G={},cards=[];
+function load(k){try{const v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v:[]}catch(e){return[]}}
+function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+let fav=load('fav'),last=load('last').filter(r=>Array.isArray(r)&&r.length==7);
+function place(){for(const c of cards){const on=fav.includes(c.n);c.h.textContent=on?'♥':'♡';c.h.setAttribute('aria-pressed',on);(on?$('fav'):G[c.k]).append(c.d)}$('favbox').hidden=!$('fav').children.length}
+function lastShow(){const b=$('again'),i=$('lastinfo');b.hidden=i.hidden=!last.length;b.textContent='↻ 加回上次點的（'+last.length+' 筆）';i.textContent=last.map(r=>r[1]+'｜'+r[2]+' × '+r[3]).join('、')}
+function remember(rows){last=rows.slice();store('last',last);lastShow()}
+function add(s,x){const[n,k,t,a,h,star,items,w]=s,d=el('details'),b=el('div',null,'in');d.name='shop';const sm=el('summary'),nm=el('span',n,'nm'),g=el('a','Google 搜尋','od'),ph=el(t?'a':'span',t?'📞 '+t:'電話未填','ph');if(t)ph.href='tel:'+t.replace(/[^0-9+]/g,'');g.href='https://www.google.com/search?q='+encodeURIComponent(n+' 永和 '+a);g.target='_blank';g.rel='noopener';const hb=el('button','♡','heart');hb.setAttribute('aria-label','我的最愛：'+n);hb.onclick=e=>{e.preventDefault();e.stopPropagation();fav=fav.includes(n)?fav.filter(x=>x!=n):[...fav,n];store('fav',fav);place();say(fav.includes(n)?'已加到我的最愛：'+n:'已移出我的最愛：'+n)};
+sm.append(g,nm);if(star)sm.append(' ★');sm.append(hb);cards.push({n,k,d,h:hb});sm.append(el('br'),ph);d.append(sm,b);
 if(h)b.append(el('div','週一 '+h+'｜'+a));else if(a)b.append(el('div',a));if(w)b.append(el('div','⚠ '+w,'w'));
 const m=el('a','看菜單照片（Google 地圖）','b');m.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(n+' 永和'+a);m.target='_blank';m.rel='noopener';b.append(m);
 const f=(ph,l)=>{const e=el('input');e.placeholder=ph;e.setAttribute('aria-label',n+l);return e};
@@ -34,15 +41,16 @@ if(!who){say('請先在最上面填名字');$('who').scrollIntoView({block:'cent
 const bad=pick.find(o=>!(Math.floor(Number(o.q.value))>=1));if(bad){say('數量請填 1 以上');bad.q.focus();return}
 pick.forEach(o=>orders.push([who,n,o.inp.value.trim(),String(Math.floor(Number(o.q.value))),o.note.value.trim(),t,a]));keep();draw();say('已加入 '+pick.length+' 筆');list.length=0;rows.textContent='';row()};
 b.append(rows,more,go);
-if(x){const r=el('button','刪除這個選項');r.onclick=()=>{extra.splice(extra.indexOf(s),1);save();d.remove()};b.append(r)}
+if(x){const r=el('button','刪除這個選項');r.onclick=()=>{extra.splice(extra.indexOf(s),1);save();cards.splice(cards.findIndex(c=>c.d==d),1);d.remove();place()};b.append(r)}
 G[k].append(d);return d}
 let extra=[];try{const v=JSON.parse(localStorage.getItem('extra'));if(Array.isArray(v))extra=v.filter(s=>Array.isArray(s)&&s.length==8&&C[s[1]])}catch(e){}
 function save(){try{localStorage.setItem('extra',JSON.stringify(extra))}catch(e){}}
 for(const k in C){G[k]=el('div');L.append(el('h2',C[k]),G[k]);S.filter(s=>s[1]==k).forEach(s=>add(s))}
 extra.forEach(s=>add(s,1));
+place();lastShow();
 for(const k in C){const o=el('option',C[k]);o.value=k;$('nc').append(o)}
 $('ok').onclick=()=>{const n=$('nn').value.trim();if(!n){$('nn').focus();return}
-const s=[n,$('nc').value,$('nt').value.trim(),$('na').value.trim(),'',0,[],'自行新增，營業時間未確認'];extra.push(s);save();const d=add(s,1);d.open=true;$('nn').value=$('nt').value=$('na').value='';$('new').open=false;d.scrollIntoView({block:'center'})};
+const s=[n,$('nc').value,$('nt').value.trim(),$('na').value.trim(),'',0,[],'自行新增，營業時間未確認'];extra.push(s);save();const d=add(s,1);place();d.open=true;$('nn').value=$('nt').value=$('na').value='';$('new').open=false;d.scrollIntoView({block:'center'})};
 const H=['人名','店名','品名','數量','備註','電話','地址'];
 function say(m){$('sum').textContent=m}
 let orders=[];try{const v=JSON.parse(localStorage.getItem('orders'));if(Array.isArray(v))orders=v.filter(r=>Array.isArray(r)&&r.length==7)}catch(e){}
@@ -54,13 +62,15 @@ const text=()=>'【週一晚餐】\n'+orders.map(r=>r[0]+'\n'+r[1]+'｜'+r[2]+' 
 const cell=v=>'"'+(/^[=+\-@]/.test(v)?"'"+v:v).replace(/"/g,'""')+'"';
 const csv=()=>'\ufeff'+[H,...orders].map(r=>r.map(cell).join(',')).join('\r\n');
 $('go').onclick=()=>$('cnt').scrollIntoView({block:'start'});
-async function copyIt(){const s=text();try{await navigator.clipboard.writeText(s);say('已複製，打開 LINE 群組貼上送出')}catch(e){show(s);say('請長按文字複製，再到 LINE 貼上')}}
+async function copyIt(){const s=text();try{await navigator.clipboard.writeText(s);remember(orders);say('已複製，打開 LINE 群組貼上送出')}catch(e){show(s);say('請長按文字複製，再到 LINE 貼上')}}
 $('copy').onclick=()=>{if(!orders.length){say('清單還沒有餐點');return}copyIt()};
 const LIFF_ID='2013457027-Ame8E5iT';let ready=false;
 if(LIFF_ID&&window.liff)liff.init({liffId:LIFF_ID}).then(()=>{ready=true;if(!liff.isLoggedIn()&&!liff.isInClient())say('請從 LINE 群組裡點連結打開')}).catch(()=>say('LINE 連線失敗，請用「複製清單」'));
 $('line').onclick=async()=>{if(!orders.length){say('清單還沒有餐點');return}
 if(!ready||!liff.isInClient()){copyIt();return}
-const b=$('line');b.disabled=true;const sent=orders.slice();try{await liff.sendMessages([{type:'text',text:text().slice(0,5000)}]);orders=orders.filter(r=>!sent.includes(r));keep();draw();say('已送到群組，清單已清空')}catch(e){copyIt()}b.disabled=false};
+const b=$('line');b.disabled=true;const sent=orders.slice();try{await liff.sendMessages([{type:'text',text:text().slice(0,5000)}]);remember(sent);orders=orders.filter(r=>!sent.includes(r));keep();draw();say('已送到群組，清單已清空')}catch(e){copyIt()}b.disabled=false};
+$('again').onclick=()=>{const who=$('who').value.trim();if(!who){say('請先在最上面填名字');return}
+const add2=last.map(r=>[who,...r.slice(1)]).filter(r=>!orders.some(o=>o.join('\n')==r.join('\n')));if(!add2.length){say('上次點的已經在清單裡');return}orders.push(...add2);keep();draw();say('已加回 '+add2.length+' 筆，按「看清單」確認後送出')};
 let sure=0;$('clear').onclick=()=>{if(!orders.length)return;if(Date.now()-sure>4000){sure=Date.now();say('再按一次「清空清單」就全部刪除');return}sure=0;orders=[];keep();draw();say('清單已清空')};
 draw();
 try{$('who').value=localStorage.getItem('who')||''}catch(e){}
