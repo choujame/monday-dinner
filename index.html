@@ -50,7 +50,7 @@ const csv=()=>'\ufeff'+[H,...orders].map(r=>r.map(cell).join(',')).join('\r\n');
 $('go').onclick=()=>$('cnt').scrollIntoView({block:'start'});
 async function copyIt(){const s=text();try{await navigator.clipboard.writeText(s);say('已複製，打開 LINE 群組貼上送出')}catch(e){show(s);say('請長按文字複製，再到 LINE 貼上')}}
 $('copy').onclick=()=>{if(!orders.length){say('清單還沒有餐點');return}copyIt()};
-const LIFF_ID='';let ready=false;
+const LIFF_ID='2013457027-Ame8E5iT';let ready=false;
 if(LIFF_ID&&window.liff)liff.init({liffId:LIFF_ID}).then(()=>{ready=true;if(!liff.isLoggedIn()&&!liff.isInClient())say('請從 LINE 群組裡點連結打開')}).catch(()=>say('LINE 連線失敗，請用「複製清單」'));
 $('line').onclick=async()=>{if(!orders.length){say('清單還沒有餐點');return}
 if(!ready||!liff.isInClient()){copyIt();return}
