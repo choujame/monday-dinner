@@ -8,7 +8,7 @@ details{background:var(--card);border:1px solid var(--line);border-radius:12px;m
 a.b,button{display:inline-block;border:1px solid var(--acc);border-radius:20px;padding:8px 14px;margin:6px 6px 0 0;background:none;color:var(--acc);font:inherit;text-decoration:none}
 input,select{width:100%;box-sizing:border-box;padding:10px;margin-top:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
 .w{color:var(--acc)}.nm{color:var(--ink);text-decoration:underline;text-underline-offset:4px}.od{float:right;color:var(--acc);font-size:15px}.ph{font-weight:400;font-size:15px;color:var(--acc);display:inline-block;padding:4px 0}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:15px}footer{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px}footer>div{max-width:600px;margin:auto}#go{background:var(--acc);color:var(--card);width:100%}textarea{width:100%;box-sizing:border-box;margin-top:8px;font:inherit;background:var(--bg);color:var(--ink)}
-</style></head><body><h1>週一晚餐點餐</h1><p>1 填名字　2 按「▼點餐」（按店名是 Google 搜尋）　3 填品名、數量、備註，按「加入清單」　4 到清單按「傳到 LINE 群組」</p><p>★＝17:00 才開</p><input id="who" placeholder="我的名字（填一次就會記住）" aria-label="我的名字"><div id="list"></div>
+.row{margin:0 0 8px;padding-bottom:6px;border-bottom:1px dashed #999}</style></head><body><h1>週一晚餐點餐</h1><p>1 填名字　2 按「▼點餐」（按店名是 Google 搜尋）　3 填品名、數量、備註（要點多樣按「＋再點一項」），按「加入清單」　4 到清單按「傳到 LINE 群組」</p><p>★＝17:00 才開</p><input id="who" placeholder="我的名字（填一次就會記住）" aria-label="我的名字"><div id="list"></div>
 <details id="new"><summary>＋ 新增選項</summary><div class="in"><input id="nn" placeholder="店名或想吃的東西" aria-label="店名或想吃的東西"><input id="nt" type="tel" placeholder="電話（可不填）" aria-label="電話"><input id="na" placeholder="地址（可不填）" aria-label="地址"><select id="nc" aria-label="分類"></select><br><button id="ok">加入清單</button></div></details>
 <h2>點餐清單（<span id="cnt">0</span> 筆）</h2><div id="orders"></div>
 <button id="line">送到 LINE 群組</button><button id="copy">複製清單</button><button id="clear">清空清單</button><textarea id="out" rows="6" hidden></textarea>
@@ -22,12 +22,18 @@ function add(s,x){const[n,k,t,a,h,star,items,w]=s,d=el('details'),b=el('div',nul
 if(h)b.append(el('div','週一 '+h+'｜'+a));else if(a)b.append(el('div',a));if(w)b.append(el('div','⚠ '+w,'w'));
 const m=el('a','看菜單照片（Google 地圖）','b');m.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(n+' 永和'+a);m.target='_blank';m.rel='noopener';b.append(m);
 const f=(ph,l)=>{const e=el('input');e.placeholder=ph;e.setAttribute('aria-label',n+l);return e};
-const inp=f('品名（例：排骨飯）','品名'),q=f('數量','數量'),note=f('備註（例：不要辣）','備註');q.type='number';q.min=1;q.value=1;q.inputMode='numeric';
-if(items.length){b.append(el('p','網路食記提到的品項（是否仍供應未確認）'));items.forEach(i=>{const c=el('button',i);c.onclick=()=>{inp.value=inp.value?inp.value+'、'+i:i};b.append(c)})}
-const go=el('button','加入清單');go.onclick=()=>{const who=$('who').value.trim(),v=inp.value.trim(),num=Math.floor(Number(q.value));
-if(!who){say('請先在最上面填名字');$('who').scrollIntoView({block:'center'});return}if(!v){say('請填品名');inp.focus();return}if(!(num>=1)){say('數量請填 1 以上');q.focus();return}
-orders.push([who,n,v,String(num),note.value.trim(),t,a]);keep();draw();say('已加入：'+who+'｜'+v+' × '+num);inp.value=note.value='';q.value=1};
-b.append(inp,q,note,go);
+const rows=el('div'),list=[];
+function row(){const o={box:el('div',null,'row'),inp:f('品名（例：排骨飯）','品名'),q:f('數量','數量'),note:f('備註（例：不要辣）','備註')};o.q.type='number';o.q.min=1;o.q.value=1;o.q.inputMode='numeric';o.box.append(o.inp,o.q,o.note);
+if(list.length){const r=el('button','移除這一項');r.onclick=()=>{list.splice(list.indexOf(o),1);o.box.remove()};o.box.append(r)}
+list.push(o);rows.append(o.box);return o}
+row();
+if(items.length){b.append(el('p','網路食記提到的品項（是否仍供應未確認）'));items.forEach(i=>{const c=el('button',i);c.onclick=()=>{const same=list.find(o=>o.inp.value.trim()==i);if(same){same.q.value=(Math.floor(Number(same.q.value))||0)+1;return}(list.find(o=>!o.inp.value.trim())||row()).inp.value=i};b.append(c)})}
+const more=el('button','＋再點一項');more.onclick=()=>row().inp.focus();
+const go=el('button','加入清單');go.onclick=()=>{const who=$('who').value.trim(),pick=list.filter(o=>o.inp.value.trim());
+if(!who){say('請先在最上面填名字');$('who').scrollIntoView({block:'center'});return}if(!pick.length){say('請填品名');list[0].inp.focus();return}
+const bad=pick.find(o=>!(Math.floor(Number(o.q.value))>=1));if(bad){say('數量請填 1 以上');bad.q.focus();return}
+pick.forEach(o=>orders.push([who,n,o.inp.value.trim(),String(Math.floor(Number(o.q.value))),o.note.value.trim(),t,a]));keep();draw();say('已加入 '+pick.length+' 筆');list.length=0;rows.textContent='';row()};
+b.append(rows,more,go);
 if(x){const r=el('button','刪除這個選項');r.onclick=()=>{extra.splice(extra.indexOf(s),1);save();d.remove()};b.append(r)}
 G[k].append(d);return d}
 let extra=[];try{const v=JSON.parse(localStorage.getItem('extra'));if(Array.isArray(v))extra=v.filter(s=>Array.isArray(s)&&s.length==8&&C[s[1]])}catch(e){}
